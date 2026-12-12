@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Новогодняя звезда Кушадасы</title>
+<meta name="claude:search" content="Страница доступна на русском, турецком и английском, с переключателем языка. Детский квест-прогулка по городу: вступление, схема маршрута с восемью пронумерованными точками и карта с точками и восемь закрытых пастельных карточек-заданий в два столбца с крупными градиентными номерами, которые по нажатию раскрываются поверх страницы во всплывающем окне, с полями для ответов. Ответы сохраняются в браузере телефона, а в конце открывается экран со всеми ответами, который можно показать ведущему.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#ffffff;--ink:#0d0d0d;--mute:#6b6b6b;--line:#ecebef;--soft:#f5f4f7;--ok:#2f8f3a;--sea:#dcebf6;--land:#f7f5f1}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{line-height:1.05;margin:0;letter-spacing:-.02em}
+.wrap{max-width:900px;margin:0 auto;padding:0 18px}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #8a6fd1;outline-offset:2px}
+.c0{--cb:#f6e5d4;--cl:#e07b4a;--g1:#f3dcc6;--g2:#e58a62}
+.c1{--cb:#e5e0ec;--cl:#6a4fa0;--g1:#ece8f3;--g2:#a68fd0}
+.c2{--cb:#e2ecda;--cl:#4aa64a;--g1:#d4f2d0;--g2:#62a862}
+.c3{--cb:#fbe6f6;--cl:#c64fd9;--g1:#f8dcf6;--g2:#d68ae6}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.spin-star{-webkit-animation:spin 40s linear infinite!important;animation:spin 40s linear infinite!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:14px;font-size:14px;color:var(--mute)}
+.top b{color:var(--ink);font-weight:600}
+.lang{display:inline-flex;background:var(--soft);border-radius:12px;padding:3px}
+.lang button{min-height:38px;min-width:46px;padding:0 10px;border:0;border-radius:9px;background:transparent;color:var(--mute);font-weight:600;font-size:14px}
+.lang button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.hero{padding:26px 0 18px}
+.hero h1{font-size:clamp(34px,8vw,52px);font-weight:800}
+.art{display:block;width:100%;max-width:640px;height:auto;margin:18px auto 4px}
+.sub{margin-top:12px;font-size:14px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.yr{margin-top:6px;font-size:clamp(26px,6vw,34px);font-weight:800;letter-spacing:-.01em}
+.legend p{margin-top:12px}
+.grad{background:linear-gradient(90deg,#e58a62,#a68fd0,#d68ae6);-webkit-background-clip:text;background-clip:text;color:transparent;padding:0 .06em .08em}
+.hero h1.grad,.hero .yr{display:inline-block}
+.hero .yr{display:block;width:fit-content;margin-inline:auto}
+.hero h1.grad{background-image:linear-gradient(90deg,#c48f2c,#dcb65a 50%,#f6d98e)}
+.hero .legend p{color:#4d347c}
+.hero p.rules{font-size:13px;margin-top:18px}
+.spin-star{display:block;width:200px;height:200px;margin:0 auto 4px;-webkit-animation:spin 40s linear infinite;animation:spin 40s linear infinite;will-change:transform}
+@-webkit-keyframes spin{from{-webkit-transform:rotate(0)}to{-webkit-transform:rotate(360deg)}}
+@keyframes spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+.lwrap{position:relative;isolation:isolate;margin-top:18px}
+.swrap{position:relative;isolation:isolate;margin-top:14px}
+html,body{overflow-x:hidden;touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
+.hero{overflow:hidden}
+.castle{position:absolute;z-index:-1;left:50%;bottom:-6px;width:min(170%,900px);max-width:none;height:auto;transform:translateX(-50%);opacity:.13;pointer-events:none}
+.hand{display:block;width:72px;height:auto;margin:26px auto 0}
+
+.hero p{max-width:62ch;margin:14px 0 0;color:var(--mute);font-size:17px}
+.prog{margin-top:22px;display:flex;align-items:center;gap:12px;font-size:15px;font-weight:500}
+.bar{flex:1;height:10px;border-radius:9px;background:var(--soft);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#e58a62,#a68fd0,#d68ae6);transition:width .3s}
+.warn{display:none;background:#fff1c9;color:#4a3300;padding:12px 16px;border-radius:14px;margin-top:16px;font-size:15px}
+.warn.on{display:block}
+</style>
+<div class="wrap top">
+  <span data-h="sponsor">При поддержке <b>Kuakmer</b></span>
+  <div class="lang" role="group" aria-label="Язык">
+    <button type="button" data-lang="ru" aria-pressed="true">RU</button>
+    <button type="button" data-lang="tr" aria-pressed="false">TR</button>
+    <button type="button" data-lang="en" aria-pressed="false">EN</button>
+  </div>
+</div>
+<header class="hero">
+  <div class="wrap">
+    <h1 class="grad" data-t="h1">Новогодняя звезда Кушадасы</h1>
+    <div class="sub" data-t="sub">Семейный новогодний городской квест</div>
+    <div class="yr grad">2026—2027</div>
+    <div class="swrap"><img class="castle" src="castle.png" width="1400" height="362" alt="" aria-hidden="true"><img class="spin-star" src="star.png" width="420" height="420" alt="" aria-hidden="true"></div>
+    <div class="lwrap">
+    <div class="legend" id="legend">
+      <p>Каждый декабрь, накануне Нового года, Хранители города зажигают над Кушадасы необыкновенную звезду. Она помогает исполняться самым добрым желаниям жителей города.</p>
+      <p>Но мало кто знает, что сила её сияния зависит от нас самих.</p>
+      <p>В этом году у тебя есть особенная возможность — помочь новогодней звезде засиять ещё ярче!</p>
+      <p>Хранители города подготовили для тебя восемь увлекательных испытаний. Чтобы пройти их, тебе предстоит отправиться в путешествие по Кушадасы, раскрыть его маленькие секреты и заметить то, мимо чего каждый день проходят сотни людей.</p>
+      <p>Будь внимательным, любознательным и наблюдательным!</p>
+      <p>Выполнив все задания, ты получишь право прикрепить к новогодней звезде свой именной лучик и загадать самое доброе желание.</p>
+      <p>А когда все лучики соединятся, над Кушадасы засияет Новогодняя звезда. И пусть её света хватит на исполнение самых добрых желаний!</p>
+    </div>
+    </div>
+    <p class="rules" data-t="rules">Правила: держитесь вместе со взрослыми, переходите дорогу только по переходу и не забывайте смотреть вверх: самое интересное часто там.</p>
+    <div class="prog"><span id="progt">Готово 0 из 8</span><div class="bar"><i id="progb"></i></div></div>
+    <div class="warn" id="warn" data-t="warn">Этот браузер не даёт сохранять ответы (возможно, включён режим инкогнито). Пока страница открыта, всё работает, но после закрытия ответы пропадут. Лучше откройте ссылку в обычном Safari или Chrome.</div>
+  </div>
+</header>
+
+<style>
+.mapsec{padding:18px 0 6px}
+.mapsec h2,.qs h2{font-size:28px;font-weight:800;margin-bottom:6px}
+.note{font-size:14px;color:var(--mute);margin:0 0 12px}
+.map{width:100%;height:min(70vh,460px);border-radius:24px;overflow:hidden;background:var(--land);position:relative;z-index:0}
+.map.schema{height:auto}
+.map.schema svg{display:block;width:100%;height:auto}
+.pin{width:40px;height:40px;border-radius:50%;background:var(--g2);border:3px solid #fff;display:grid;place-items:center;color:#fff;font:800 16px Inter,sans-serif;box-shadow:0 2px 6px rgba(0,0,0,.3);cursor:pointer}
+.pin.done{border-color:var(--ok);border-width:4px}
+.spin{cursor:pointer}
+.spin circle{fill:var(--g2);stroke:#fff;stroke-width:3}
+.spin.done circle{stroke:var(--ok);stroke-width:5}
+.spin text{fill:#fff;font:800 15px Inter,sans-serif;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.meb{min-height:40px;padding:0 14px;border:0;border-radius:12px;background:#fff;color:#0d0d0d;font:600 14px Inter,sans-serif;box-shadow:0 1px 5px rgba(0,0,0,.25)}
+.leaflet-container{font-family:Inter,sans-serif}
+</style>
+<section class="mapsec">
+  <div class="wrap">
+    <h2 data-t="mapH">Карта маршрута</h2>
+    <p class="note" data-t="mapNote">Нажми на номер на карте, чтобы открыть задание. Кнопка «Как дойти» в задании откроет точку в навигаторе.</p>
+    <div class="map" id="map" aria-label="Карта центра Кушадасы с точками квеста"></div>
+    <p class="note" id="mapnote" style="margin-top:10px"></p>
+  </div>
+</section>
+
+<style>
+.qs{padding:26px 0 20px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:12px}
+.q{position:relative;background:var(--cb);border-radius:24px;overflow:hidden;scroll-margin-top:16px;isolation:isolate}
+.cell{min-height:200px}
+.q.open{position:fixed;z-index:40;overflow-y:auto;overscroll-behavior:contain;box-shadow:0 24px 60px rgba(0,0,0,.25)}
+.q.open.anim{overflow:hidden}
+.x{display:none;position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:var(--ink);font-size:26px;line-height:1;z-index:2}
+.q.open .x{display:grid;place-items:center}
+.q.open .qh{padding-right:64px}
+.q.open .qb{padding-bottom:24px}
+.q.open .big{bottom:auto;top:-.1em;right:44px}
+.q.open::before{top:auto;bottom:-40px;right:-40px}
+.q.open .qh{padding-right:150px}
+.backdrop{position:fixed;inset:0;z-index:35;background:rgba(10,10,25,.45);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .28s}
+.backdrop.on{opacity:1;pointer-events:auto}
+.big{position:absolute;z-index:-1;right:-.12em;bottom:-0.22em;padding:0 .1em;font-weight:800;font-size:clamp(130px,30vw,190px);line-height:1;letter-spacing:0;background:linear-gradient(170deg,var(--g1) 15%,var(--g2) 95%);-webkit-background-clip:text;background-clip:text;color:transparent;pointer-events:none}
+.q::before{content:"";position:absolute;z-index:-2;width:170px;height:170px;border-radius:50%;right:-50px;top:30px;background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.75),rgba(255,255,255,0) 70%)}
+.qh{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;gap:14px;width:100%;min-height:200px;padding:18px 18px 22px}
+.qh:focus-visible{outline:3px solid var(--cl);outline-offset:-4px;border-radius:24px}
+.lab{display:inline-block;background:#fff;color:var(--cl);border-radius:10px;padding:7px 12px;font-size:12px;font-weight:500;letter-spacing:.14em;text-transform:uppercase}
+.q.done .lab{color:var(--ok)}
+.ttl{font-size:clamp(20px,4.6vw,28px);font-weight:800;line-height:1.1;letter-spacing:-.02em;max-width:75%}
+.q.open .qh{min-height:0;padding-bottom:6px}
+.q.open .ttl{max-width:none;font-size:clamp(26px,6vw,36px)}
+.qb{padding:0 18px 24px;max-width:620px}
+.place{font-size:14px;color:var(--mute);font-weight:500}
+.qt{margin:8px 0 14px;color:#4a4a4a;font-size:17px}
+.qt p{margin:0 0 8px}
+.fl{display:block;font-size:14px;font-weight:500;color:var(--mute);margin:10px 0 4px}
+.fi{width:100%;min-height:52px;font-size:17px;padding:12px 14px;border-radius:14px;border:0;background:#fff;color:var(--ink)}
+.fi:focus-visible{outline:3px solid var(--cl);outline-offset:0}
+.q textarea{width:100%;min-height:84px;font-size:17px;padding:12px 14px;border-radius:14px;border:0;background:#fff;color:var(--ink);resize:vertical}
+.q textarea:focus-visible{outline:3px solid var(--cl);outline-offset:0}
+.qf{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px;flex-wrap:wrap}
+.saved{font-size:14px;color:var(--ok);font-weight:500;min-height:20px}
+.star{margin-top:18px;padding:14px 16px;border-radius:16px;background:rgba(255,255,255,.7)}
+.star b{display:flex;align-items:center;gap:6px;color:var(--cl);font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;margin-bottom:6px}
+.star p{margin:0;font-size:16px}
+.hist{margin-top:18px;padding-top:14px;border-top:1px solid rgba(0,0,0,.08);font-size:14px;line-height:1.55;color:#5a5a5a}
+.hist b{display:block;color:var(--cl);font-size:12px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;margin-bottom:4px}
+.hist p{margin:0 0 8px}
+.ph{display:grid;gap:8px;margin-top:10px}
+.ph.n2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ph img{display:block;width:100%;height:100%;max-height:260px;object-fit:cover;border-radius:14px}
+.go{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);font-weight:500;font-size:17px;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:8px}
+</style>
+<main class="qs"><div class="wrap"><h2 data-t="tasksH">Задания</h2><p class="note" data-t="tasksNote">Нажми на карточку, чтобы открыть задание.</p><div class="grid" id="list"></div></div></main>
+
+<style>
+.finish{padding:10px 0 48px}
+.fbox{background:var(--soft);border-radius:24px;padding:24px 20px}
+.finish h2{font-size:28px;font-weight:800}
+.finish p{color:var(--mute);margin:8px 0 18px;max-width:60ch}
+.cta{min-height:56px;padding:0 26px;border:0;border-radius:16px;background:var(--ink);color:var(--bg);font-weight:600;font-size:18px}
+.small{min-height:44px;padding:0 16px;border-radius:12px;border:0;background:var(--bg);color:var(--ink);font-weight:500;font-size:15px}
+.org{margin:44px 0 0;font-size:15px;color:var(--mute)}
+.nw{white-space:nowrap}
+.org a{color:var(--ink);font-weight:600;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.tools{margin-top:22px;border-top:1px solid var(--line);padding-top:12px}
+.tools summary{cursor:pointer;font-weight:500;min-height:44px;display:flex;align-items:center}
+.tools textarea{width:100%;min-height:70px;margin:10px 0;border-radius:12px;border:0;padding:10px;font-size:16px;background:var(--bg);color:var(--ink)}
+.msg{font-size:15px;margin-top:8px;min-height:22px}
+</style>
+<section class="finish">
+  <div class="wrap"><div class="fbox">
+    <h2 data-t="finH">Все загадки разгаданы?</h2>
+    <p data-t="finP">Откройте экран с результатами и покажите его ведущему. Для надёжности можно ещё сделать скриншот.</p>
+    <button class="cta" id="show" data-t="show">Показать результаты</button>
+    <p class="org" data-h="org">По любым вопросам пиши нам, организаторам квеста:<br><span class="nw">Лара <a href="https://www.instagram.com/larach.gold/" target="_blank" rel="noopener">@larach.gold</a></span> и <span class="nw">Наргиз <a href="https://www.instagram.com/dr_bouhidel/" target="_blank" rel="noopener">@dr_bouhidel</a></span></p>
+    <img class="hand" src="hand.png" width="360" height="765" alt="" aria-hidden="true">
+    <details class="tools">
+      <summary data-t="toolsSum">Записать свой прогресс и начать заново</summary>
+      <p style="margin:6px 0 10px;font-size:15px" data-t="toolsP">«Скопировать ответы» сохранит их текстом, который можно отправить себе в мессенджер. «Начать заново» сотрёт все ответы на этом телефоне.</p>
+      <div class="row">
+        <button class="small" id="copy" data-t="copy">Скопировать ответы</button>
+        <button class="small" id="reset" data-t="reset">Начать заново</button>
+      </div>
+      <textarea id="out" readonly hidden aria-label="Ответы текстом"></textarea>
+      <div class="msg" id="msg"></div>
+    </details>
+  </div></div>
+</section>
+
+<style>
+.res{position:fixed;inset:0;z-index:20;background:var(--bg);overflow-y:auto;display:none;padding:28px 0 40px}
+.res.on{display:block}
+.res h2{font-size:clamp(32px,8vw,46px);font-weight:800}
+.res .when{font-size:15px;color:var(--mute);margin-top:6px}
+.res ol{list-style:none;padding:0;margin:20px 0;display:grid;gap:10px}
+.res li{position:relative;overflow:hidden;isolation:isolate;background:var(--cb);border-radius:20px;padding:14px 90px 14px 18px}
+.res li small{display:block;color:var(--cl);font-size:12px;font-weight:500;letter-spacing:.12em;text-transform:uppercase}
+.res li span{display:block;font-size:21px;font-weight:700;overflow-wrap:anywhere;margin-top:2px}
+.res li.empty span{color:var(--mute);font-weight:500}
+.res li b{position:absolute;z-index:-1;right:0;bottom:-.25em;padding:0 .1em;font-size:92px;font-weight:800;line-height:1;background:linear-gradient(170deg,var(--g1),var(--g2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.res .close{min-height:48px;padding:0 22px;border-radius:14px;border:0;background:var(--ink);color:var(--bg);font-weight:600;font-size:17px}
+.dlg{position:fixed;inset:0;z-index:30;background:rgba(5,5,15,.55);display:none;place-items:center;padding:20px}
+.dlg.on{display:grid}
+.dlg div{background:var(--bg);color:var(--ink);border-radius:20px;padding:22px;max-width:380px}
+.dlg p{margin:0 0 16px}
+.dlg button{min-height:44px;padding:0 18px;border-radius:12px;font-weight:600;border:0;background:var(--soft);color:var(--ink);margin-right:8px}
+.dlg .danger{background:#e0574a;color:#fff}
+</style>
+<div class="res" id="res" role="dialog" aria-modal="true" aria-label="Результаты">
+  <div class="wrap">
+    <h2 data-t="resH">Наши ответы</h2>
+    <div class="when" id="rwhen"></div>
+    <ol id="rlist"></ol>
+    <button class="close" id="rclose" data-t="rclose">Вернуться к заданиям</button>
+  </div>
+</div>
+<div class="dlg" id="dlg"><div><p data-t="dlgP">Стереть все ответы и начать квест заново? Это нельзя отменить.</p><button class="danger" id="dyes" data-t="dyes">Стереть</button><button id="dno" data-t="dno">Отмена</button></div></div>
+
+<style>
+/* центрирование текста вне карточек */
+.hero,.mapsec,.qs h2,.qs .note,.fbox,.res h2,.res .when,.res .wrap>.close{text-align:center}
+.hero p,.mapsec .note,.finish p{margin-inline:auto}
+.res .wrap>.close{display:block;margin:0 auto}
+.row,.tools summary{justify-content:center}
+.tools p{margin-inline:auto;max-width:60ch}
+.tools summary{text-align:center}
+.finish .org{margin:44px auto 0}
+.prog{flex-direction:column;gap:8px}
+.prog .bar{flex:none;width:100%}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+{
+// Точки квеста и тексты на трёх языках
+const Q=[{"lat": 37.862044, "lng": 27.259849, "img": ["img/p7b.jpg", "img/p7a.jpg"], "ru": {"place": "Kasım Yaman Arkeopark — археологический парк", "title": "Каменный страж", "text": ["У входа в археологический парк тебя встречает необычное каменное животное.", "Найди его и внимательно рассмотри. Что это за животное?"], "hist": ["Археопарк — это необычный музей под открытым небом. Здесь собрано больше 50 старинных каменных скульптур, колонн и украшений древних зданий. Когда-то они были частью жизни людей, которые жили на этой земле много веков назад во времена Византийской, Римской и Османской империй. Некоторые из этих скульптур нашли археологи в окрестностях Кушадасы. Сегодня эти камни помогают нам узнать историю прошлого."], "star": "Представьте, что вы можете отправить себе послание в следующий Новый год. Что хорошего вы хотели бы себе пожелать? Запишите видеообращение себе и посмотрите его через год.", "alts": ["Вход в Kasım Yaman Arkeo Park", "Колонны и скульптуры в археопарке"], "fields": [null]}, "tr": {"place": "Kasım Yaman Arkeopark", "title": "Taş Bekçi", "text": ["Arkeoparkın girişinde seni sıra dışı bir taş hayvan karşılıyor.", "Onu bul ve dikkatlice incele. Bu hangi hayvan?"], "hist": ["Arkeopark, açık havada sıra dışı bir müze. Burada 50’den fazla eski taş heykel, sütun ve antik yapı süslemesi var. Bunlar bir zamanlar, yüzyıllar önce Roma, Bizans ve Osmanlı dönemlerinde bu topraklarda yaşamış insanların hayatının bir parçasıydı. Heykellerin bazılarını arkeologlar Kuşadası çevresinde buldu. Bugün bu taşlar geçmişi öğrenmemize yardım ediyor."], "star": "Gelecek yılbaşına kendinize bir mesaj gönderebildiğinizi hayal edin. Kendinize neler dilerdiniz? Kendinize bir video mesaj kaydedin ve onu bir yıl sonra izleyin.", "alts": ["Kasım Yaman Arkeo Park girişi", "Arkeoparktaki sütunlar ve heykeller"], "fields": [null]}, "en": {"place": "Kasım Yaman Arkeopark — the archaeological park", "title": "The Stone Guardian", "text": ["At the entrance to the archaeological park, an unusual stone animal greets you.", "Find it and look at it closely. What animal is it?"], "hist": ["The Archaeopark is an unusual open-air museum. It holds more than 50 ancient stone sculptures, columns and decorations from old buildings. Long ago they were part of the lives of people who lived on this land in Roman, Byzantine and Ottoman times. Archaeologists found some of these sculptures around Kuşadası. Today these stones help us learn about the past."], "star": "Imagine you could send yourself a message for next New Year. What good things would you wish yourself? Record a video message to yourself and watch it in a year.", "alts": ["Entrance to Kasım Yaman Arkeo Park", "Columns and sculptures in the Archaeopark"], "fields": [null]}}, {"lat": 37.86049, "lng": 27.256892, "img": [], "ru": {"place": "«Большой улов» — Büyük Yakalamak", "title": "Большой улов", "text": ["Найди скульптуру с рыбами в начале улицы Барбарос. Обойди её со всех сторон.", "Сколько рыб изобразил мастер? Найди табличку и прочитай имя скульптора."], "fields": ["Количество рыб", "Имя скульптора"], "hist": ["С 2020 года в Кушадасы проходит международный фестиваль скульптуры Neopolis. Мастера из разных стран приезжают в наш город и превращают огромные куски мрамора в произведения искусства. Свои работы они оставляют городу в подарок. Так улицы Кушадасы становятся настоящим музеем под открытым небом.", "Эта скульптура была создана в 2020 году, на самом первом фестивале."], "star": "Выберите каждый свою каменную рыбку. Потрите её и загадайте желание. Но не для себя, а для кого-нибудь из своих близких.", "alts": []}, "tr": {"place": "«Büyük Yakalamak» heykeli", "title": "Büyük Av", "text": ["Barbaros Bulvarı’nın başında balıklı heykeli bul. Etrafında dolaş, her yanından bak.", "Heykeltıraş kaç balık yapmış? Tabelayı bul ve heykeltıraşın adını oku."], "fields": ["Balık sayısı", "Heykeltıraşın adı"], "hist": ["2020’den beri Kuşadası’nda uluslararası Neopolis heykel festivali düzenleniyor. Farklı ülkelerden sanatçılar şehrimize gelir ve kocaman mermer blokları sanat eserlerine dönüştürür. Eserlerini şehre hediye olarak bırakırlar. Böylece Kuşadası’nın sokakları gerçek bir açık hava müzesine dönüşüyor.", "Bu heykel 2020’de, ilk festivalde yapıldı."], "star": "Herkes kendine bir taş balık seçsin. Onu hafifçe ovun ve bir dilek tutun — ama kendiniz için değil, sevdiğiniz biri için.", "alts": []}, "en": {"place": "Büyük Yakalamak — “The Big Catch”", "title": "The Big Catch", "text": ["Find the sculpture with fish at the start of Barbaros Boulevard. Walk all the way around it.", "How many fish did the sculptor carve? Find the sign and read the sculptor’s name."], "fields": ["Number of fish", "Sculptor’s name"], "hist": ["Since 2020 Kuşadası has hosted the international Neopolis sculpture festival. Artists from different countries come to our town and turn huge blocks of marble into works of art, then leave them to the town as a gift. That is how the streets of Kuşadası are becoming a real open-air museum.", "This sculpture was made in 2020, at the very first festival."], "star": "Each of you choose your own stone fish. Rub it and make a wish — not for yourself, but for someone you love.", "alts": []}}, {"lat": 37.859172, "lng": 27.258106, "img": ["img/p5.jpg"], "ru": {"place": "Maffy Falay — музыкант, покоривший мир", "title": "Музыкальная загадка", "text": ["Найди на улице Барбарос бронзовую фигуру музыканта. Внимательно рассмотри её.", "На каком музыкальном инструменте играет музыкант?"], "hist": ["Более 80 лет назад в Кушадасы создали городской духовой оркестр. Одним из его участников стал 12-летний мальчик по имени Муваффак Фалай. Именно здесь начался его музыкальный путь. Когда мальчик вырос, он стал знаменитым джазовым музыкантом и выступал в разных странах мира. В его честь в Кушадасы установили памятник."], "star": "Обнимитесь всей семьёй. Пусть каждый тихонько скажет другому на ушко, за что он его любит.", "alts": ["Муваффак «Маффи» Фалай"], "fields": [null]}, "tr": {"place": "Maffy Falay — dünyayı fetheden müzisyen", "title": "Müzikli Bilmece", "text": ["Barbaros Bulvarı’nda bir müzisyenin bronz heykelini bul. Ona dikkatlice bak.", "Müzisyen hangi enstrümanı çalıyor?"], "hist": ["80 yılı aşkın bir süre önce Kuşadası’nda bir belediye bandosu kuruldu. Üyelerinden biri, Muvaffak Falay adında 12 yaşında bir çocuktu. Müzik yolculuğu tam burada başladı. Çocuk büyüyünce ünlü bir caz müzisyeni oldu ve dünyanın pek çok ülkesinde sahneye çıktı. Onun anısına Kuşadası’na bir heykel dikildi."], "star": "Bütün aile sarılın. Herkes bir diğerinin kulağına onu neden sevdiğini fısıldasın.", "alts": ["Muvaffak “Maffy” Falay"], "fields": [null]}, "en": {"place": "Maffy Falay — the musician who won the world", "title": "The Musical Riddle", "text": ["Find the bronze statue of a musician on Barbaros Boulevard. Look at it closely.", "What instrument is the musician playing?"], "hist": ["More than 80 years ago a town brass band was founded in Kuşadası. One of its members was a 12-year-old boy named Muvaffak Falay, and this is where his musical journey began. When he grew up, he became a famous jazz musician and performed in many countries around the world. A statue was put up in Kuşadası in his honour."], "star": "Have a big family hug. Let everyone quietly whisper in someone’s ear why they love them.", "alts": ["Muvaffak “Maffy” Falay"], "fields": [null]}}, {"lat": 37.859002, "lng": 27.258251, "img": ["img/p1a.jpg", "img/p1b.jpg"], "ru": {"place": "Kale Kapısı — ворота старого города", "title": "Особенное окно", "text": ["Внимательно рассмотри окна старинных ворот. Все они одинаковой формы, кроме одного.", "Найди это окно и скажи, какой оно формы."], "hist": ["Около 400 лет назад Кушадасы окружали крепостные стены, которые защищали город. Когда-то в крепостных стенах было трое ворот. Через эти ворота люди попадали внутрь старого города. Только эти сохранились до наших дней.", "Существует красивое местное поверье: тот, кто пройдёт через эти ворота, навсегда сохранит в своём сердце частичку Кушадасы."], "star": "Возьмитесь за руки всей семьёй и пройдите через старинные ворота. Представьте, что вы оставляете все огорчения в уходящем году, а впереди вас ждёт много счастливых дней.", "alts": ["Ворота старого города на старой фотографии", "Ворота Kale Kapısı сегодня"], "fields": [null]}, "tr": {"place": "Kale Kapısı — eski şehrin kapısı", "title": "Farklı Pencere", "text": ["Eski kapının pencerelerine dikkatlice bak. Biri hariç hepsi aynı şekilde.", "O pencereyi bul ve hangi şekilde olduğunu söyle."], "hist": ["Yaklaşık 400 yıl önce Kuşadası’nı, şehri koruyan surlar çevreliyordu. Bir zamanlar surlarda üç kapı vardı. İnsanlar bu kapılardan eski şehrin içine girerdi. Günümüze yalnızca bu kapı ulaştı.", "Güzel bir yerel inanış var: bu kapıdan geçen kişi, kalbinde sonsuza dek Kuşadası’ndan bir parça taşır."], "star": "Bütün aile el ele tutuşun ve eski kapıdan geçin. Tüm üzüntüleri biten yılda bıraktığınızı ve önünüzde pek çok mutlu gün olduğunu hayal edin.", "alts": ["Eski bir fotoğrafta şehir kapısı", "Kale Kapısı bugün"], "fields": [null]}, "en": {"place": "Kale Kapısı — the old town gate", "title": "The Odd Window", "text": ["Look closely at the windows of the old gate. They are all the same shape except one.", "Find that window and say what shape it is."], "hist": ["About 400 years ago Kuşadası was surrounded by fortress walls that protected the town. Once there were three gates in the walls, and people entered the old town through them. Only this one has survived to this day.", "There is a lovely local belief: whoever walks through this gate will keep a little piece of Kuşadası in their heart forever."], "star": "Hold hands as a whole family and walk through the old gate. Imagine you are leaving all your worries behind in the old year, with many happy days ahead.", "alts": ["The old town gate in an old photograph", "Kale Kapısı today"], "fields": [null]}}, {"lat": 37.858965, "lng": 27.2574, "img": [], "ru": {"place": "Çocuk Kütüphanesi — детская библиотека", "title": "Разноцветные истории", "text": ["На каменной ограде библиотеки сидит читающий мальчик. Несколько книг он уже прочитал и аккуратно сложил рядом с собой.", "Какого цвета обложки прочитанных книг?"], "hist": ["Когда-то этот дом принадлежал учительнице по имени Севиль. Вместе со своей дочерью Мельтем она решила сделать добрый подарок городу. Так в старинном доме появилась детская библиотека. Сегодня здесь живут тысячи удивительных историй, сказок и приключений."], "star": "Представьте, что вы пишете книгу о своей семье. Как бы она называлась? Придумайте название вместе.", "alts": [], "fields": [null]}, "tr": {"place": "Çocuk Kütüphanesi", "title": "Rengârenk Hikâyeler", "text": ["Kütüphanenin taş duvarında kitap okuyan bir çocuk oturuyor. Bazı kitapları çoktan okumuş ve yanına düzgünce dizmiş.", "Okuduğu kitapların kapakları ne renk?"], "hist": ["Bir zamanlar bu ev Sevil adında bir öğretmene aitti. Kızı Meltem ile birlikte şehre güzel bir hediye vermeye karar verdi. Böylece eski evde bir çocuk kütüphanesi açıldı. Bugün burada binlerce harika hikâye, masal ve macera yaşıyor."], "star": "Ailenizi anlatan bir kitap yazdığınızı hayal edin. Adı ne olurdu? Birlikte bir isim bulun.", "alts": [], "fields": [null]}, "en": {"place": "Çocuk Kütüphanesi — the children’s library", "title": "Colourful Stories", "text": ["A boy sits reading on the stone wall of the library. He has already finished a few books and stacked them neatly beside him.", "What colour are the covers of the books he has read?"], "hist": ["This house once belonged to a teacher named Sevil. Together with her daughter Meltem, she decided to give the town a kind gift, and so a children’s library opened in the old house. Today thousands of amazing stories, fairy tales and adventures live here."], "star": "Imagine you are writing a book about your family. What would it be called? Come up with a title together.", "alts": [], "fields": [null]}}, {"lat": 37.85749, "lng": 27.257163, "img": ["img/p3.jpg"], "ru": {"place": "Çalıkuşu Kültür Evi — литературный дом", "title": "Тайный знак", "text": ["Внимательно рассмотри входную дверь литературного дома. Над ней спрятались два символа, которые ты наверняка уже где-то видел.", "Что изображено над дверью? На флаге какой страны можно увидеть такие же символы?"], "hist": ["Этот старинный дом связан с известной турецкой книгой «Королёк — птичка певчая», которую написал Решат Нури Гюнтекин. Главная героиня книги — молодая учительница по имени Фериде. Сегодня этот дом стал местом, где встречаются писатели и любители книг."], "star": "Придумайте вместе маленькую новогоднюю сказку. Пусть каждый добавит по предложению. Начните со слов: «Однажды над Кушадасы зажглась волшебная звезда…»", "alts": ["Литературный дом Çalıkuşu"], "fields": [null]}, "tr": {"place": "Çalıkuşu Kültür Evi — edebiyat evi", "title": "Gizli İşaret", "text": ["Edebiyat evinin giriş kapısına dikkatlice bak. Kapının üstünde, mutlaka daha önce bir yerde gördüğün iki sembol saklanıyor.", "Kapının üstünde ne var? Aynı sembolleri hangi ülkenin bayrağında görebilirsin?"], "hist": ["Bu eski ev, Reşat Nuri Güntekin’in yazdığı ünlü roman «Çalıkuşu» ile bağlantılı. Kitabın kahramanı Feride adında genç bir öğretmen. Bugün bu ev, yazarların ve kitapseverlerin buluştuğu bir yer."], "star": "Birlikte küçük bir yılbaşı masalı uydurun. Herkes bir cümle eklesin. Şöyle başlayın: «Bir gün Kuşadası’nın üzerinde sihirli bir yıldız yandı…»", "alts": ["Çalıkuşu Kültür Evi"], "fields": [null]}, "en": {"place": "Çalıkuşu Kültür Evi — the literary house", "title": "The Secret Sign", "text": ["Look closely at the front door of the literary house. Above it hide two symbols you have surely seen somewhere before.", "What is shown above the door? On which country’s flag can you see the same symbols?"], "hist": ["This old house is connected with the famous Turkish novel “Çalıkuşu” (The Wren) by Reşat Nuri Güntekin. The heroine of the book is a young teacher named Feride. Today the house is a place where writers and book lovers meet."], "star": "Make up a little New Year fairy tale together. Let everyone add one sentence. Start with: “Once upon a time, a magic star lit up above Kuşadası…”", "alts": ["The Çalıkuşu literary house"], "fields": [null]}}, {"lat": 37.857357, "lng": 27.25707, "img": ["img/p2.jpg"], "ru": {"place": "Müzeler Sokağı — улица музеев", "title": "Секреты старинных домов", "text": ["Прогуляйся по улице музеев и внимательно рассмотри дома. Под самыми крышами спрятались необычные украшения.", "Найди их! Что они изображают?"], "hist": ["Когда-то на этой улице жили обычные жители Кушадасы. Сегодня старинные дома восстановлены, а в некоторых из них открыты музеи. У этих домов есть особенность: мастера традиционно украшали их необычными узорами и фигурками, которые можно увидеть и сегодня."], "star": "Пусть каждый скажет, какую радостную новость он хотел бы получить в новом году.", "alts": ["Улица музеев"], "fields": [null]}, "tr": {"place": "Müzeler Sokağı", "title": "Eski Evlerin Sırları", "text": ["Müzeler Sokağı’nda yürü ve evlere dikkatlice bak. Çatıların hemen altında ilginç süslemeler saklanıyor.", "Onları bul! Neyi gösteriyorlar?"], "hist": ["Bir zamanlar bu sokakta sıradan Kuşadalılar yaşardı. Bugün eski evler restore edildi, bazılarında müzeler açıldı. Bu evlerin bir özelliği var: ustalar onları geleneksel olarak ilginç desenler ve figürlerle süslerdi. Bunları bugün de görebilirsin."], "star": "Herkes yeni yılda hangi güzel haberi almak istediğini söylesin.", "alts": ["Müzeler Sokağı"], "fields": [null]}, "en": {"place": "Müzeler Sokağı — Museum Street", "title": "Secrets of the Old Houses", "text": ["Walk along Museum Street and look closely at the houses. Unusual decorations are hiding right under the roofs.", "Find them! What do they show?"], "hist": ["Ordinary people of Kuşadası once lived on this street. Today the old houses have been restored, and some of them have become museums. These houses have something special: craftsmen traditionally decorated them with unusual patterns and figures, which you can still see today."], "star": "Let everyone say what happy news they would like to receive in the new year.", "alts": ["Museum Street"], "fields": [null]}}, {"lat": 37.856831, "lng": 27.256714, "img": [], "ru": {"place": "KUAKMER — хранитель истории города", "title": "Маленький архитектор", "text": ["Внимательно рассмотри фасад здания музея.", "Сколько окон с деревянными ставнями ты можешь увидеть с дороги на всех стенах здания?"], "hist": ["В этом старинном доме находится один из главных музеев истории Кушадасы. Здесь бережно хранят старые фотографии, книги и предметы, которые рассказывают о том, как жили люди в нашем городе много лет назад.", "Само здание тоже хранит историю. Его окна украшены традиционными деревянными ставнями. В старину такие ставни защищали жителей домов от летнего зноя, сильного ветра и дождя."], "star": "В музее хранятся воспоминания целого города, а у каждой семьи есть свои дорогие воспоминания. Пусть каждый вспомнит и расскажет о самом счастливом моменте уходящего года, проведённом вместе.", "alts": [], "fields": [null]}, "tr": {"place": "KUAKMER — şehrin tarihinin bekçisi", "title": "Küçük Mimar", "text": ["Müze binasının cephesine dikkatlice bak.", "Yoldan bakınca binanın tüm duvarlarında ahşap kepenkli kaç pencere görebiliyorsun?"], "hist": ["Bu eski evde Kuşadası tarihinin en önemli müzelerinden biri bulunuyor. Burada, yıllar önce şehrimizde insanların nasıl yaşadığını anlatan eski fotoğraflar, kitaplar ve eşyalar özenle saklanıyor.", "Binanın kendisi de tarih taşıyor. Pencereleri geleneksel ahşap kepenklerle süslü. Eskiden bu kepenkler ev halkını yaz sıcağından, sert rüzgârdan ve yağmurdan korurdu."], "star": "Müzede bütün bir şehrin anıları saklanıyor; her ailenin de kendine ait değerli anıları var. Herkes biten yılda birlikte geçirdiğiniz en mutlu anı hatırlayıp anlatsın.", "alts": [], "fields": [null]}, "en": {"place": "KUAKMER — keeper of the town’s history", "title": "The Little Architect", "text": ["Look closely at the front of the museum building.", "How many windows with wooden shutters can you see from the road on all the walls of the building?"], "hist": ["This old house is home to one of the main museums of Kuşadası’s history. Old photographs, books and objects that show how people lived in our town many years ago are carefully kept here.", "The building itself holds history too. Its windows are decorated with traditional wooden shutters. In the old days such shutters protected families from the summer heat, strong winds and rain."], "star": "The museum keeps the memories of a whole town, and every family has its own precious memories. Let everyone remember and share the happiest moment of this year that you spent together.", "alts": [], "fields": [null]}}];
+const T={"ru": {"locale": "ru-RU", "langLabel": "Язык", "sponsor": "При поддержке <b>Kuakmer</b>", "h1": "Новогодняя звезда Кушадасы", "sub": "Семейный новогодний городской квест", "art": "Крепость на Голубином острове и рука, из которой взлетают голуби", "rules": "Правила: держитесь вместе со взрослыми, переходите дорогу только по переходу и не забывайте смотреть вверх: самое интересное часто там.", "warn": "Этот браузер не даёт сохранять ответы (возможно, включён режим инкогнито). Пока страница открыта, всё работает, но после закрытия ответы пропадут. Лучше откройте ссылку в обычном Safari или Chrome.", "prog": "Готово {n} из {N}", "mapH": "Карта маршрута", "mapNote": "Нажми на номер на карте, чтобы открыть задание. Кнопка «Как дойти» в задании откроет точку в навигаторе.", "mapFb": "Здесь показана схема: живая карта появится, когда страница откроется на сайте.", "mapAria": "Карта центра Кушадасы с точками квеста", "tasksH": "Задания", "tasksNote": "Нажми на карточку, чтобы открыть задание.", "finH": "Все загадки разгаданы?", "finP": "Откройте экран с результатами и покажите его ведущему. Для надёжности можно ещё сделать скриншот.", "show": "Показать результаты", "org": "По любым вопросам пиши нам, организаторам квеста:<br><span class=\"nw\">Лара <a href=\"https://www.instagram.com/larach.gold/\" target=\"_blank\" rel=\"noopener\">@larach.gold</a></span> и <span class=\"nw\">Наргиз <a href=\"https://www.instagram.com/dr_bouhidel/\" target=\"_blank\" rel=\"noopener\">@dr_bouhidel</a></span>", "toolsSum": "Записать свой прогресс и начать заново", "toolsP": "«Скопировать ответы» сохранит их текстом, который можно отправить себе в мессенджер. «Начать заново» сотрёт все ответы на этом телефоне.", "copy": "Скопировать ответы", "reset": "Начать заново", "outAria": "Ответы текстом", "resH": "Наши ответы", "when": "Первый ответ в {a}, последний в {b}", "noAns": "нет ответа", "rclose": "Вернуться к заданиям", "dlgP": "Стереть все ответы и начать квест заново? Это нельзя отменить.", "dyes": "Стереть", "dno": "Отмена", "task": "Задание {n}", "hasAns": "✓ Есть ответ", "closeAria": "Закрыть задание", "phArea": "Запиши ответ, чтобы не забыть", "phIn": "Запиши, чтобы не забыть", "go": "Как дойти →", "starH": "Задание со звёздочкой для всей семьи", "histH": "Историческая справка", "saved": "✓ Сохранено", "savedAt": "✓ Сохранено в {t}", "noSave": "✓ Записано (без сохранения)", "ansAria": "Ответ на задание {n}", "me": "Где я?", "meWait": "Ищу…", "meNo": "Нет доступа", "copied": "Скопировано. Отправьте этот текст себе в мессенджер.", "copyFail": "Не получилось скопировать автоматически. Текст появился в поле выше: выделите и скопируйте его вручную.", "erased": "Все ответы стёрты.", "copyHead": "Новогодняя звезда Кушадасы, ответы:", "legend": ["Каждый декабрь, накануне Нового года, Хранители города зажигают над Кушадасы необыкновенную звезду. Она помогает исполняться самым добрым желаниям жителей города.", "Но мало кто знает, что сила её сияния зависит от нас самих. В этом году у тебя есть особенная возможность — помочь новогодней звезде засиять ещё ярче!", "Хранители города подготовили для тебя восемь увлекательных испытаний. Чтобы пройти их, тебе предстоит отправиться в путешествие по Кушадасы, раскрыть его маленькие секреты и заметить то, мимо чего каждый день проходят сотни людей.", "Будь внимательным, любознательным и наблюдательным!", "Выполнив все задания, ты получишь право прикрепить к новогодней звезде свой именной лучик и загадать самое доброе желание.", "А когда все лучики соединятся, над Кушадасы засияет Новогодняя звезда. И пусть её света хватит на исполнение самых добрых желаний!"]}, "tr": {"locale": "tr-TR", "langLabel": "Dil", "sponsor": "<b>Kuakmer</b> desteğiyle", "h1": "Kuşadası’nın Yılbaşı Yıldızı", "sub": "Aileler için yılbaşı şehir macerası", "art": "Güvercinada’daki kale ve güvercinlerin havalandığı bir el", "rules": "Kurallar: büyüklerle birlikte kalın, karşıdan karşıya yalnızca yaya geçidinden geçin ve yukarı bakmayı unutmayın: en ilginç şeyler çoğu zaman oradadır.", "warn": "Bu tarayıcı cevapların kaydedilmesine izin vermiyor (gizli mod açık olabilir). Sayfa açıkken her şey çalışır, ama kapatınca cevaplar kaybolur. Bağlantıyı normal Safari veya Chrome’da açmak daha iyi olur.", "prog": "{N} görevden {n} tanesi tamam", "mapH": "Rota haritası", "mapNote": "Görevi açmak için haritadaki numaraya dokun. Görevdeki «Yol tarifi» düğmesi noktayı harita uygulamasında açar.", "mapFb": "Burada bir şema gösteriliyor: gerçek harita, sayfa sitede açıldığında görünecek.", "mapAria": "Kuşadası merkezinin oyun noktalarıyla haritası", "tasksH": "Görevler", "tasksNote": "Görevi açmak için karta dokun.", "finH": "Tüm bilmeceler çözüldü mü?", "finP": "Sonuç ekranını aç ve görevliye göster. Garanti olsun diye ekran görüntüsü de alabilirsin.", "show": "Sonuçları göster", "org": "Her türlü soru için bize, oyunun düzenleyicilerine yaz:<br><span class=\"nw\">Lara <a href=\"https://www.instagram.com/larach.gold/\" target=\"_blank\" rel=\"noopener\">@larach.gold</a></span> ve <span class=\"nw\">Nargiz <a href=\"https://www.instagram.com/dr_bouhidel/\" target=\"_blank\" rel=\"noopener\">@dr_bouhidel</a></span>", "toolsSum": "İlerlemeni kaydet ve baştan başla", "toolsP": "«Cevapları kopyala» cevaplarını metin olarak kopyalar, kendine mesajla gönderebilirsin. «Baştan başla» bu telefondaki tüm cevapları siler.", "copy": "Cevapları kopyala", "reset": "Baştan başla", "outAria": "Metin olarak cevaplar", "resH": "Cevaplarımız", "when": "İlk cevap {a}, son cevap {b}", "noAns": "cevap yok", "rclose": "Görevlere dön", "dlgP": "Tüm cevaplar silinip oyun baştan başlasın mı? Bu işlem geri alınamaz.", "dyes": "Sil", "dno": "Vazgeç", "task": "Görev {n}", "hasAns": "✓ Cevaplandı", "closeAria": "Görevi kapat", "phArea": "Unutmamak için cevabını yaz", "phIn": "Unutmamak için yaz", "go": "Yol tarifi →", "starH": "Tüm aile için yıldızlı görev", "histH": "Biraz tarih", "saved": "✓ Kaydedildi", "savedAt": "✓ Kaydedildi, {t}", "noSave": "✓ Yazıldı (kaydedilmedi)", "ansAria": "Görev {n} cevabı", "me": "Neredeyim?", "meWait": "Aranıyor…", "meNo": "Erişim yok", "copied": "Kopyalandı. Bu metni kendine mesajla gönder.", "copyFail": "Otomatik kopyalanamadı. Metin yukarıdaki kutuda: seçip elle kopyala.", "erased": "Tüm cevaplar silindi.", "copyHead": "Kuşadası’nın Yılbaşı Yıldızı, cevaplar:", "legend": ["Her aralık ayında, yılbaşı arifesinde Şehrin Koruyucuları Kuşadası’nın üzerinde olağanüstü bir yıldız yakar. Bu yıldız, şehir halkının en güzel dileklerinin gerçekleşmesine yardım eder.", "Ama çok az kişi, yıldızın ne kadar parlak ışıldayacağının bize bağlı olduğunu bilir. Bu yıl senin için özel bir fırsat var: yılbaşı yıldızının daha da parlak ışıldamasına yardım edebilirsin!", "Şehrin Koruyucuları senin için sekiz heyecanlı görev hazırladı. Bunları tamamlamak için Kuşadası’nda bir yolculuğa çıkacak, şehrin küçük sırlarını keşfedecek ve her gün yüzlerce insanın önünden geçip fark etmediği şeyleri göreceksin.", "Dikkatli, meraklı ve gözlemci ol!", "Tüm görevleri tamamladığında yılbaşı yıldızına kendi adını taşıyan bir ışın ekleme ve en güzel dileğini tutma hakkı kazanacaksın.", "Tüm ışınlar birleştiğinde Kuşadası’nın üzerinde Yılbaşı Yıldızı parlayacak. Işığı en güzel dileklerin hepsini gerçekleştirmeye yetsin!"]}, "en": {"locale": "en-GB", "langLabel": "Language", "sponsor": "Supported by <b>Kuakmer</b>", "h1": "The New Year Star of Kuşadası", "sub": "A family New Year city quest", "art": "The castle on Pigeon Island and a hand releasing doves", "rules": "Rules: stay together with the grown-ups, cross the road only at crossings, and don’t forget to look up: the most interesting things are often up there.", "warn": "This browser won’t let the page save answers (private mode may be on). Everything works while the page is open, but answers will be lost once you close it. Better open the link in regular Safari or Chrome.", "prog": "{n} of {N} done", "mapH": "Route map", "mapNote": "Tap a number on the map to open its task. The “Directions” button in a task opens the spot in your maps app.", "mapFb": "This is a sketch: the live map will appear when the page is opened on the website.", "mapAria": "Map of central Kuşadası with the quest spots", "tasksH": "Tasks", "tasksNote": "Tap a card to open the task.", "finH": "Solved all the riddles?", "finP": "Open the results screen and show it to the host. To be safe, you can also take a screenshot.", "show": "Show results", "org": "Any questions? Write to us, the quest organisers:<br><span class=\"nw\">Lara <a href=\"https://www.instagram.com/larach.gold/\" target=\"_blank\" rel=\"noopener\">@larach.gold</a></span> and <span class=\"nw\">Nargiz <a href=\"https://www.instagram.com/dr_bouhidel/\" target=\"_blank\" rel=\"noopener\">@dr_bouhidel</a></span>", "toolsSum": "Save your progress and start over", "toolsP": "“Copy answers” copies them as text you can send to yourself in a messenger. “Start over” erases all answers on this phone.", "copy": "Copy answers", "reset": "Start over", "outAria": "Answers as text", "resH": "Our answers", "when": "First answer at {a}, last at {b}", "noAns": "no answer", "rclose": "Back to tasks", "dlgP": "Erase all answers and start the quest over? This can’t be undone.", "dyes": "Erase", "dno": "Cancel", "task": "Task {n}", "hasAns": "✓ Answered", "closeAria": "Close task", "phArea": "Write your answer so you don’t forget", "phIn": "Write it down so you don’t forget", "go": "Directions →", "starH": "Star task for the whole family", "histH": "A bit of history", "saved": "✓ Saved", "savedAt": "✓ Saved at {t}", "noSave": "✓ Written (not saved)", "ansAria": "Answer to task {n}", "me": "Where am I?", "meWait": "Locating…", "meNo": "No access", "copied": "Copied. Send this text to yourself in a messenger.", "copyFail": "Couldn’t copy automatically. The text is in the box above: select it and copy by hand.", "erased": "All answers erased.", "copyHead": "The New Year Star of Kuşadası — answers:", "legend": ["Every December, on the eve of the New Year, the Keepers of the City light an extraordinary star above Kuşadası. It helps the kindest wishes of the townspeople come true.", "But few people know that how brightly it shines depends on us. This year you have a special chance to help the New Year star shine even brighter!", "The Keepers of the City have prepared eight exciting challenges for you. To complete them, you will set off on a journey through Kuşadası, uncover its little secrets and notice things that hundreds of people walk past every day.", "Be attentive, curious and observant!", "Once you complete all the tasks, you will earn the right to attach your own named ray to the New Year star and make your kindest wish.", "And when all the rays come together, the New Year Star will shine above Kuşadası. May its light be enough to make all the kindest wishes come true!"]}};
+let LANG='ru';try{const l=localStorage.getItem('kusadasi-quest-lang');if(T[l])LANG=l}catch(e){}
+const C=q=>q[LANG],t=(k,o)=>{let v=T[LANG][k];if(o)for(const x in o)v=v.split('{'+x+'}').join(o[x]);return v};
+const N=Q.length,KEY='kusadasi-quest-v3';
+const blank=()=>({a:Q.map(q=>q.ru.fields.map(()=>'')),t:Array(N).fill(0)});
+let ok=true,S=blank();
+try{const r=localStorage.getItem(KEY);if(r){const p=JSON.parse(r);if(Array.isArray(p.a))p.a.forEach((v,i)=>{if(S.a[i])S.a[i]=S.a[i].map((_,k)=>String((Array.isArray(v)?v[k]:(k?'':v))||''))});if(Array.isArray(p.t))S.t=S.t.map((_,i)=>+p.t[i]||0)}localStorage.setItem(KEY+'-test','1');localStorage.removeItem(KEY+'-test');}catch(e){ok=false}
+if(!ok)document.getElementById('warn').classList.add('on');
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){return false}}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hm=ms=>new Date(ms).toLocaleTimeString(t('locale'),{hour:'2-digit',minute:'2-digit'});
+const done=i=>S.a[i].every(v=>v.trim());
+const any=i=>S.a[i].some(v=>v.trim());
+const ansText=i=>{const f=C(Q[i]).fields;return f.length>1?f.map((x,k)=>x+': '+(S.a[i][k].trim()||'—')).join(' · '):S.a[i][0].trim()};
+
+// карта: живая (Leaflet + OpenStreetMap), а если тайлы не грузятся — схема
+const route=Q.map(q=>[q.lat,q.lng]);
+let LM=null,markers=[];
+function pinHTML(i){return `<div class="pin c${i%4}${done(i)?' done':''}"><span>${i+1}</span></div>`}
+function drawSchema(){
+ const box=document.getElementById('map');box.className='map schema';box.removeAttribute('tabindex');
+ const B={n:37.8645,s:37.8545,w:27.2505,e:27.2630};
+ const px=(lat,lng)=>[(lng-B.w)/(B.e-B.w)*800,(B.n-lat)/(B.n-B.s)*640];
+ const coast=[[37.8660,27.2620],[37.8640,27.2590],[37.8628,27.2566],[37.8615,27.2556],[37.8598,27.2552],[37.8580,27.2556],[37.8560,27.2553],[37.8540,27.2546],[37.8510,27.2538]].map(p=>px(p[0],p[1]));
+ const isl=px(37.8612,27.2508),cw=px(37.8612,27.2553),r=Q.map(q=>px(q.lat,q.lng));
+ box.innerHTML=`<svg viewBox="0 0 800 640" role="img" aria-label="Схема центра Кушадасы с точками квеста"><rect width="800" height="640" fill="var(--land)"/>
+ <path d="M0 0 L${coast.map(p=>p.join(' ')).join(' L')} L0 640 Z" fill="var(--sea)"/>
+ <line x1="${isl[0]}" y1="${isl[1]}" x2="${cw[0]}" y2="${cw[1]}" stroke="var(--line)" stroke-width="10" stroke-linecap="round"/>
+ <ellipse cx="${isl[0]}" cy="${isl[1]}" rx="34" ry="24" fill="var(--land)" stroke="var(--line)" stroke-width="2"/>
+ <text x="${isl[0]}" y="${isl[1]+44}" text-anchor="middle" font-size="15" fill="var(--mute)" font-family="Inter">Голубиный остров</text>
+ <polyline points="${r.map(p=>p.join(',')).join(' ')}" fill="none" stroke="var(--mute)" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round"/>
+ ${r.map((p,i)=>`<g class="spin c${i%4}${done(i)?' done':''}" data-i="${i}" tabindex="0" role="button" aria-label="${i+1}"><circle cx="${p[0]}" cy="${p[1]}" r="20"/><text x="${p[0]}" y="${p[1]}">${i+1}</text></g>`).join('')}</svg>`;
+ document.getElementById('mapnote').dataset.t='mapFb';document.getElementById('mapnote').textContent=t('mapFb');
+}
+function drawMap(){
+ if(!window.L){drawSchema();return}
+ const box=document.getElementById('map');
+ LM=L.map(box,{scrollWheelZoom:false,tap:true}).fitBounds(L.latLngBounds(route).pad(0.25));
+ LM.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>');
+ let ok2=false,errs=0;
+ const tl=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(LM);
+ tl.on('tileload',()=>{ok2=true});
+ tl.on('tileerror',()=>{if(!ok2&&++errs>2){LM.remove();LM=null;drawSchema()}});
+ L.polyline(route,{color:'#8a8794',weight:3,dashArray:'2 9',lineCap:'round'}).addTo(LM);
+ markers=Q.map((q,i)=>L.marker([q.lat,q.lng],{icon:L.divIcon({className:'',html:pinHTML(i),iconSize:[40,40],iconAnchor:[20,20]}),title:String(i+1),keyboard:true}).addTo(LM).on('click',()=>openQ(i)));
+ if(navigator.geolocation){
+  const me=L.control({position:'topright'});
+  me.onAdd=()=>{const b=L.DomUtil.create('button','meb');b.type='button';b.id='meb';b.textContent=t('me');L.DomEvent.disableClickPropagation(b);b.onclick=()=>{b.textContent=t('meWait');navigator.geolocation.getCurrentPosition(p=>{const ll=[p.coords.latitude,p.coords.longitude];if(!window._me)window._me=L.circleMarker(ll,{radius:9,color:'#fff',weight:3,fillColor:'#2f7cf6',fillOpacity:1}).addTo(LM);else window._me.setLatLng(ll);LM.setView(ll,17);b.textContent=t('me')},()=>{b.textContent=t('meNo')},{enableHighAccuracy:true,timeout:10000})};return b};
+  me.addTo(LM);
+ }
+}
+function refreshPins(){
+ if(LM)markers.forEach((m,i)=>m.setIcon(L.divIcon({className:'',html:pinHTML(i),iconSize:[40,40],iconAnchor:[20,20]})));
+ else document.querySelectorAll('.spin').forEach(g=>g.classList.toggle('done',done(+g.dataset.i)));
+}
+
+// задания
+const list=document.getElementById('list');
+const field=(c,i,k)=>{const id='a'+i+'_'+k,f=c.fields[k];
+ return f?`<label class="fl" for="${id}">${esc(f)}</label><input id="${id}" class="fi" data-i="${i}" data-k="${k}" autocomplete="off" placeholder="${esc(t('phIn'))}">`
+ :`<textarea id="${id}" data-i="${i}" data-k="${k}" aria-label="${esc(t('ansAria',{n:i+1}))}" placeholder="${esc(t('phArea'))}"></textarea>`};
+const star='<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 9.2l7.1-.6z" fill="currentColor"/></svg>';
+function renderCards(){
+list.innerHTML=Q.map((q,i)=>{const c=C(q);return `<div class="cell"><article class="q c${i%4}" id="q${i+1}">
+ <button class="x" type="button" data-x="1" aria-label="${esc(t('closeAria'))}">×</button>
+ <span class="big" aria-hidden="true">${i+1}</span>
+ <button class="qh" type="button" data-o="${i}" aria-expanded="false" aria-controls="b${i}" aria-label="${esc(t('task',{n:i+1})+': '+c.title)}"><span class="lab" id="st${i}">${esc(t('task',{n:i+1}))}</span><span class="ttl">${esc(c.title)}</span></button>
+ <div class="qb" id="b${i}" hidden>
+ <div class="place">${esc(c.place)}</div>
+ <div class="qt">${c.text.map(p=>`<p>${esc(p)}</p>`).join('')}</div>
+ ${c.fields.map((_,k)=>field(c,i,k)).join('')}
+ <div class="qf"><span class="saved" id="s${i}"></span><a class="go" href="https://www.google.com/maps/search/?api=1&query=${q.lat},${q.lng}" target="_blank" rel="noopener">${esc(t('go'))}</a></div>
+ <div class="star"><b>${star}${esc(t('starH'))}</b><p>${esc(c.star)}</p></div>
+ <div class="hist"><b>${esc(t('histH'))}</b>${c.hist.map(p=>`<p>${esc(p)}</p>`).join('')}
+ ${q.img.length?`<div class="ph n${q.img.length}">${q.img.map((src,k)=>`<img src="${src}" alt="${esc(c.alts[k])}" loading="lazy">`).join('')}</div>`:''}</div>
+ </div>
+</article></div>`}).join('');
+}
+renderCards();
+let cur=-1,busy=false;
+const bd=document.createElement('div');bd.className='backdrop';document.body.appendChild(bd);
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const D=RM?0:340,EZ='cubic-bezier(.2,.8,.2,1)';
+function finalRect(el){
+ const vw=innerWidth,vh=innerHeight,w=Math.min(560,vw-24);
+ el.style.cssText=`top:0;left:${(vw-w)/2}px;width:${w}px;height:auto;max-height:none;visibility:hidden`;
+ const h=Math.min(el.scrollHeight,vh-32);
+ return {top:(vh-h)/2,left:(vw-w)/2,width:w,height:h};
+}
+const px4=r=>({top:r.top+'px',left:r.left+'px',width:r.width+'px',height:r.height+'px'});
+function openQ(i){
+ if(busy)return;
+ if(cur===i){closeQ();return}
+ if(cur>=0){closeQ(()=>openQ(i));return}
+ busy=true;cur=i;
+ const el=document.getElementById('q'+(i+1)),from=el.getBoundingClientRect();
+ el.classList.add('open','anim');document.getElementById('b'+i).hidden=false;
+ el.querySelector('.qh').setAttribute('aria-expanded','true');
+ const to=finalRect(el);el.style.cssText='';Object.assign(el.style,px4(to));
+ document.body.style.overflow='hidden';bd.classList.add('on');
+ const an=el.animate([px4(from),px4(to)],{duration:D,easing:EZ});
+ an.onfinish=()=>{el.classList.remove('anim');busy=false;el.querySelector('.x').focus({preventScroll:true})};
+}
+function closeQ(after){
+ if(cur<0||busy)return;
+ busy=true;const i=cur,el=document.getElementById('q'+(i+1));
+ const to=el.parentElement.getBoundingClientRect(),from=el.getBoundingClientRect();
+ el.classList.add('anim');el.scrollTop=0;bd.classList.remove('on');
+ const an=el.animate([px4(from),px4(to)],{duration:D*.85,easing:EZ});
+ an.onfinish=()=>{
+  el.classList.remove('open','anim');el.style.cssText='';document.getElementById('b'+i).hidden=true;
+  const h=el.querySelector('.qh');h.setAttribute('aria-expanded','false');
+  document.body.style.overflow='';cur=-1;busy=false;
+  if(after)after();else h.focus({preventScroll:true});
+ };
+}
+bd.addEventListener('click',()=>closeQ());
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&cur>=0)closeQ()});
+addEventListener('resize',()=>{if(cur>=0&&!busy){const el=document.getElementById('q'+(cur+1));const t=finalRect(el);el.style.cssText='';Object.assign(el.style,px4(t))}});
+list.addEventListener('click',e=>{if(e.target.closest('.x')){closeQ();return}const h=e.target.closest('.qh');if(h)openQ(+h.dataset.o)});
+function paint(){
+ Q.forEach((q,i)=>{q.ru.fields.forEach((_,k)=>{document.getElementById('a'+i+'_'+k).value=S.a[i][k]});mark(i)});
+ progress();refreshPins();
+}
+function mark(i){
+ const d=done(i);
+ document.getElementById('q'+(i+1)).classList.toggle('done',d);
+ document.getElementById('st'+i).textContent=d?t('hasAns'):t('task',{n:i+1});
+ document.getElementById('s'+i).textContent=any(i)?(ok?(S.t[i]?t('savedAt',{t:hm(S.t[i])}):t('saved')):t('noSave')):'';
+}
+function progress(){
+ const n=Q.filter((_,i)=>done(i)).length;
+ document.getElementById('progt').textContent=t('prog',{n,N});
+ document.getElementById('progb').style.width=(n/N*100)+'%';
+}
+list.addEventListener('input',e=>{const i=+e.target.dataset.i,k=+e.target.dataset.k;if(isNaN(i)||isNaN(k))return;S.a[i][k]=e.target.value;S.t[i]=Date.now();save();mark(i);progress();refreshPins()});
+document.getElementById('map').addEventListener('click',e=>{const g=e.target.closest('.spin');if(g)openQ(+g.dataset.i)});
+document.getElementById('map').addEventListener('keydown',e=>{const g=e.target.closest('.spin');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openQ(+g.dataset.i)}});
+// результаты
+const res=document.getElementById('res');
+document.getElementById('show').addEventListener('click',()=>{
+ const ts=S.t.filter(Boolean);
+ document.getElementById('rwhen').textContent=ts.length?t('when',{a:hm(Math.min(...ts)),b:hm(Math.max(...ts))}):'';
+ document.getElementById('rlist').innerHTML=Q.map((q,i)=>{const a=any(i)?ansText(i):'';return `<li class="c${i%4} ${a?'':'empty'}"><b aria-hidden="true">${i+1}</b><small>${i+1} · ${esc(C(q).title)}</small><span>${a?esc(a):esc(t('noAns'))}</span></li>`}).join('');
+ res.classList.add('on');res.scrollTop=0;document.body.style.overflow='hidden';
+});
+document.getElementById('rclose').addEventListener('click',()=>{res.classList.remove('on');document.body.style.overflow=''});
+// копия
+const msg=t=>document.getElementById('msg').textContent=t;
+document.getElementById('copy').addEventListener('click',async()=>{
+ const txt=t('copyHead')+'\n'+Q.map((q,i)=>(i+1)+'. '+(any(i)?ansText(i):'—')).join('\n');
+ const out=document.getElementById('out');out.hidden=true;
+ try{await navigator.clipboard.writeText(txt);msg(t('copied'))}
+ catch(e){out.value=txt;out.hidden=false;out.select();msg(t('copyFail'))}
+});
+const dlg=document.getElementById('dlg');
+document.getElementById('reset').addEventListener('click',()=>dlg.classList.add('on'));
+document.getElementById('dno').addEventListener('click',()=>dlg.classList.remove('on'));
+document.getElementById('dyes').addEventListener('click',()=>{S=blank();save();paint();dlg.classList.remove('on');msg(t('erased'))});
+// язык
+function applyLang(){
+ document.documentElement.lang=LANG;document.title=t('h1');
+ document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
+ document.querySelectorAll('[data-h]').forEach(e=>e.innerHTML=t(e.dataset.h));
+ document.getElementById('legend').innerHTML=t('legend').map(p=>`<p>${esc(p)}</p>`).join('');
+ document.getElementById('map').setAttribute('aria-label',t('mapAria'));
+ document.getElementById('out').setAttribute('aria-label',t('outAria'));
+ const lg=document.querySelector('.lang');lg.setAttribute('aria-label',t('langLabel'));
+ lg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===LANG));
+ const me=document.getElementById('meb');if(me)me.textContent=t('me');
+}
+function setLang(l){
+ if(!T[l]||l===LANG)return;
+ if(cur>=0){const el=document.getElementById('q'+(cur+1));el.classList.remove('open','anim');el.style.cssText='';bd.classList.remove('on');document.body.style.overflow='';cur=-1;busy=false}
+ LANG=l;try{localStorage.setItem('kusadasi-quest-lang',l)}catch(e){}
+ renderCards();applyLang();paint();
+ if(res.classList.contains('on'))document.getElementById('show').click();
+ msg('');
+}
+document.querySelector('.lang').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setLang(b.dataset.lang)});
+applyLang();
+// запрет масштабирования страницы жестом (карта масштабируется сама)
+['gesturestart','gesturechange'].forEach(ev=>document.addEventListener(ev,e=>{if(!e.target.closest||!e.target.closest('.leaflet-container'))e.preventDefault()},{passive:false}));
+document.addEventListener('dblclick',e=>{if(!e.target.closest('.leaflet-container,input,textarea'))e.preventDefault()},{passive:false});
+drawMap();paint();
+}
+</script>
+</body>
+</html>
